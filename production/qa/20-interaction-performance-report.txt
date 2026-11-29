@@ -1,0 +1,18 @@
+wheel forward  origin   : frames=323 median=7.0ms (~143 fps) p95=34.7ms max=124.8ms long(>33ms)=26
+wheel backward origin   : frames=862 median=7.0ms (~143 fps) p95=13.9ms max=41.7ms long(>33ms)=8
+wheel forward  evolution: frames=719 median=7.0ms (~143 fps) p95=14.1ms max=277.8ms long(>33ms)=9
+wheel backward evolution: frames=371 median=7.0ms (~143 fps) p95=27.8ms max=173.8ms long(>33ms)=13
+wheel forward  story    : frames=699 median=7.0ms (~143 fps) p95=20.7ms max=312.7ms long(>33ms)=13
+wheel backward story    : frames=394 median=7.0ms (~143 fps) p95=14.0ms max=69.4ms long(>33ms)=2
+wheel forward  moment   : frames=787 median=7.0ms (~143 fps) p95=14.0ms max=69.5ms long(>33ms)=3
+wheel backward moment   : frames=918 median=7.0ms (~143 fps) p95=13.8ms max=28.0ms long(>33ms)=0
+tab 0 click -> aria-selected=[true,false,false] progress=0.204 panel="Apple Cider Vinegar"
+tab 1 click -> aria-selected=[false,true,false] progress=0.478 panel="Fruit Flavours"
+tab 2 click -> aria-selected=[false,false,true] progress=0.732 panel="Effervescent Formula"
+keyboard ArrowUp from tab 3 -> false,true,false focus=ing-tab-1
+nav "The Moment" -> #moment top offset after scroll: 0px
+nav "Origin" -> #origin top offset after scroll: 0px
+nav "Ingredients" -> #story top offset after scroll: 0px
+nav "Evolution" -> #evolution top offset after scroll: 0px
+deep link #moment -> top offset 0px
+no console errors

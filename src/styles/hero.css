@@ -1,0 +1,334 @@
+/* =========================================================================================
+   01 - Hero: full-viewport black studio with an editorial footer.
+   Type lives in type.css (.hero__title etc.); the products are the HeroScene canvas.
+   ======================================================================================= */
+.hero {
+  position: relative;
+  height: 100svh;
+  min-height: 600px;
+  overflow: hidden;
+  isolation: isolate;
+  background: #000000;
+}
+
+/* the studio (its key light and floor come up with the entrance: Hero.tsx) */
+.hero__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+/* soft white key light from above */
+.hero__spot {
+  position: absolute;
+  left: 50%;
+  top: -20%;
+  width: min(96vw, 1400px);
+  height: 92%;
+  translate: -50% 0;
+  background: radial-gradient(50% 58% at 50% 24%, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.035) 46%, transparent 74%);
+}
+/* a faint halo behind the headline: lifts the copy off pure black, gives the depth layers air */
+.hero__halo {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  width: min(74vw, 1040px);
+  aspect-ratio: 1.7;
+  translate: -50% -50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.018) 58%, transparent);
+}
+/* the three light layers are composited on their own and rasterised at load (Hero.tsx fades them) */
+.hero__spot,
+.hero__halo,
+.hero__floor {
+  will-change: transform, opacity;
+}
+/* charcoal floor haze */
+.hero__floor {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 40%;
+  background: radial-gradient(52% 78% at 50% 100%, rgba(96, 96, 96, 0.2) 0%, rgba(41, 41, 41, 0.12) 46%, transparent 76%);
+}
+
+.hero__canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+/* no WebGL: the main product as a transparent still, centred like the 3D composition */
+.hero__fallback {
+  position: absolute;
+  inset: 0;
+}
+.hero__fallback img {
+  position: absolute;
+  left: 50%;
+  top: 8%;
+  height: 80%;
+  width: auto;
+  max-width: none;
+  translate: -50% 0;
+  rotate: -7deg;
+  opacity: 0.9;
+}
+
+.hero__corner-mark {
+  position: absolute;
+  z-index: 5;
+  top: max(clamp(22px, 3vw, 38px), env(safe-area-inset-top));
+  right: max(var(--gutter), env(safe-area-inset-right));
+  width: clamp(58px, 6vw, 88px);
+  height: auto;
+  color: #f4f4f4;
+  pointer-events: none;
+}
+
+.hero__wordmark {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 43%;
+  width: 91%;
+  height: auto;
+  max-height: 96%;
+  overflow: visible;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+@media (min-aspect-ratio: 19/10) {
+  .hero__wordmark { top: 49%; }
+}
+.hero__brand-light {
+  filter: drop-shadow(0 0 3px rgba(182, 245, 54, 0.28));
+}
+.hero__copy-shade {
+  position: absolute;
+  z-index: 3;
+  inset: auto 0 0;
+  height: 34%;
+  background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.68) 72%, #000);
+  pointer-events: none;
+}
+.hero__content {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  align-content: end;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: end;
+  gap: clamp(19px, 4vw, 84px);
+  padding: 84px var(--gutter) max(61px, 7.1svh);
+  pointer-events: none;
+}
+.hero__content .hero__title {
+  align-items: flex-start;
+  --fs-hero: clamp(28px, min(4.4vw, 8vh), 92px);
+}
+.hero__actions {
+  justify-self: end;
+  text-align: right;
+  padding-bottom: 2px;
+}
+.hero__cta {
+  pointer-events: auto;
+}
+.hero__eyebrow,
+.hero__line--1,
+.hero__support,
+.hero__tagline {
+  text-shadow: 0 1px 12px #000, 0 2px 23px rgba(0, 0, 0, 0.76);
+}
+.hero__mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+.hero__mask-i {
+  display: block;
+}
+.hero__eyebrow {
+  margin: 0 0 clamp(14px, 2.4vh, 24px);
+  color: var(--ink-dim);
+  text-wrap: balance;
+}
+.hero__title {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--ink);
+}
+.hero__line {
+  display: block;
+  white-space: nowrap;
+}
+/* each headline line is a mask its content rises from (padding cancelled by margin: the resting
+   layout is unchanged; the padding is room for the italic overhang and the angled box) */
+.hero__line--1 {
+  overflow: hidden;
+  padding: 0.12em 0.2em;
+  margin: -0.12em -0.2em;
+}
+.hero__line-i {
+  display: block;
+  transform-origin: 0 100%;
+}
+/* each word is a mask; the italic overhang gets room so the letters are never cropped */
+.hero__word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0.1em 0.14em 0.06em 0.04em;
+  margin: -0.1em -0.14em -0.06em -0.04em;
+}
+.hero__char {
+  display: inline-block;
+}
+.hero__line--2 {
+  overflow: hidden;
+  padding: 0.3em;
+  margin: calc(0.16em - 0.3em) -0.3em -0.3em;
+}
+/* the highlighted line: a slightly angled rectangle (its clip-path opens from the centre) */
+.hero__box {
+  display: inline-block;
+  rotate: -2.5deg;
+  padding: 0.1em 0.22em 0.04em 0.18em;
+  background: var(--ink);
+  color: #080808;
+  overflow: hidden;
+}
+.hero__box-text {
+  display: inline-block;
+}
+.hero__support {
+  margin: clamp(18px, 3.4vh, 34px) 0 0;
+  color: var(--ink-soft);
+}
+.hero__tagline {
+  margin: 10px 0 0;
+  color: var(--ink-dim);
+}
+.hero__cta {
+  margin-top: clamp(14px, 2.6vh, 26px);
+}
+/* until the entrance has played: own layers, rasterised at load (see Hero.tsx) */
+.hero:not([data-state='settled']) .hero__cta,
+.hero:not([data-state='settled']) .hero__tagline {
+  will-change: transform, opacity;
+}
+
+/* Landscape tablets keep the two footer columns clear at the intermediate aspect ratios. */
+@media (max-width: 1060px) and (min-aspect-ratio: 9/10) {
+  .hero__content {
+    gap: 22px;
+  }
+  .hero__content .hero__title {
+    --fs-hero: clamp(27px, min(4.25vw, 8vh), 54px);
+  }
+}
+@media (max-height: 540px) and (min-aspect-ratio: 9/10) {
+  .hero {
+    min-height: 0;
+  }
+  .hero__content {
+    padding-top: 64px;
+    padding-bottom: 30px;
+  }
+  .hero__eyebrow {
+    margin-bottom: 8px;
+  }
+  .hero__support {
+    margin-top: 0;
+  }
+  .hero__tagline {
+    margin-top: 4px;
+  }
+  .hero__cta {
+    margin-top: 4px;
+  }
+  .hero__copy-shade {
+    height: 45%;
+  }
+}
+
+/* the fixed chapter footer (Nav) already carries the Hero's tagline */
+.chapter__tag {
+  transition: opacity 0.6s var(--ease-out);
+}
+.chapter.is-hero .chapter__tag {
+  opacity: 0;
+}
+
+@media (max-aspect-ratio: 9/10) {
+  .hero {
+    min-height: 560px;
+  }
+  .hero__content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 70px var(--gutter) max(35px, 4.3svh);
+    text-align: center;
+  }
+  .hero__heading,
+  .hero__actions {
+    text-align: center;
+  }
+  .hero__content .hero__title {
+    align-items: center;
+    --fs-hero: clamp(25px, 8.25vw, 46px);
+  }
+  .hero__halo {
+    top: 32%;
+    width: 120vw;
+  }
+  .hero__wordmark {
+    top: 38%;
+    width: 94%;
+  }
+  .hero__copy-shade {
+    height: 44%;
+  }
+  .hero__eyebrow {
+    margin-inline: auto;
+    margin-bottom: 8px;
+  }
+  .hero__support {
+    margin-top: 0;
+  }
+  .hero__tagline {
+    margin-top: 5px;
+  }
+  .hero__cta {
+    margin-top: 6px;
+  }
+  .hero__fallback img {
+    top: 6%;
+    height: 62%;
+  }
+}
+@media (max-aspect-ratio: 9/10) and (max-height: 700px) {
+  .hero__content {
+    padding-bottom: 34px;
+    gap: 6px;
+  }
+  .hero__copy-shade {
+    height: 52%;
+    background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.91) 24%, #000 60%);
+  }
+  .hero__cta {
+    margin-top: 5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero__brand-light {
+    display: none;
+  }
+}

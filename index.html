@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <script>
+      // Set this before the browser restores history or looks for a fragment target.
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
+      if (performance.getEntriesByType('navigation')[0]?.type === 'reload' && location.hash) {
+        history.replaceState(history.state, '', location.pathname + location.search)
+      }
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="description" content="FIZ — the next generation of apple cider vinegar. Fruit-flavoured effervescent tablets in ten flavours. Timeless Roots. Modern Rituals." />
+    <meta property="og:title" content="FIZ™ — The Evolution of an Everyday Ritual" />
+    <meta property="og:description" content="A timeless tradition. A whole new generation. Apple cider vinegar, transformed into fruit-flavoured effervescent tablets." />
+    <meta property="og:image" content="/assets/products/green-apple.webp" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- P1: the hero's fonts (condensed headline, body, labels) and its main product label -->
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/archivo-latin-wdth-italic.woff2" crossorigin="anonymous" />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/geist-latin-wght-normal.woff2" crossorigin="anonymous" />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/geist-mono-latin-wght-normal.woff2" crossorigin="anonymous" />
+    <link rel="preload" as="image" href="/assets/textures/label-green-apple.webp" type="image/webp" crossorigin="anonymous" />
+    <title>FIZ™ — The Evolution of an Everyday Ritual</title>
+  </head>
+  <body>
+    <noscript><p style="color:#F5F5F5;font-family:sans-serif;padding:2rem">FIZ™ — Apple Cider Vinegar Effervescent Tablets. Please enable JavaScript for the full experience.</p></noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

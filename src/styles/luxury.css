@@ -1,0 +1,19 @@
+/* =========================================================================================
+   FIZ - premium finishing layer (surfaces, grain, hairlines, controls).
+   Typography lives in type.css only.
+   ======================================================================================= */
+:root {
+  --hairline: rgba(255, 255, 255, 0.14);
+}
+
+body {
+  color: rgba(244, 244, 242, 0.66);
+  text-rendering: optimizeLegibility;
+}
+
+/* quieter, finer film grain */
+body::after {
+  opacity: 0.04;
+}
+
+/* buttons (primary CTA + ghost): buttons.css, from the --cta-* tokens */

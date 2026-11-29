@@ -1,0 +1,140 @@
+/* =========================================================================================
+   FIZ - buttons (src/components/ui/Button.tsx). Loaded last; the only place buttons are styled.
+
+   PRIMARY CTA - one style for every section's call to action. The lime is the Green Apple
+   accent printed on the packaging; it is used for primary CTAs only, so they are the single
+   point of colour in the monochrome interface.
+   GHOST - secondary actions next to a primary CTA. Navigation controls (nav, menu, carousel
+   arrows, tabs) are not buttons of this kind and stay monochrome in their own sections.
+   ======================================================================================= */
+:root {
+  --cta-bg: #b6f536;
+  --cta-bg-hover: #d0ff70;
+  --cta-fg: #080808;
+  --cta-ring: #b6f536;
+  --cta-shadow: 0 14px 38px -18px rgba(182, 245, 54, 0.45);
+  --cta-shadow-hover: 0 20px 48px -16px rgba(182, 245, 54, 0.6);
+
+  --cta-height: 52px;
+  --cta-radius: 999px;
+  --cta-pad-start: 26px;
+  --cta-pad-end: 8px; /* the icon disc sits in the end padding */
+  --cta-gap: 16px;
+  --cta-icon: 36px;
+  --cta-font-size: 12.5px;
+  --cta-tracking: 0.06em;
+
+  --cta-dur: 0.5s;
+  --cta-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cta-gap);
+  min-height: var(--cta-height);
+  margin-top: 8px;
+  padding: 8px var(--cta-pad-end) 8px var(--cta-pad-start);
+  border: 1px solid transparent;
+  border-radius: var(--cta-radius);
+  font-family: var(--font-body);
+  font-style: normal;
+  font-weight: 600;
+  font-size: var(--cta-font-size);
+  line-height: 1;
+  letter-spacing: var(--cta-tracking);
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--cta-dur) var(--cta-ease),
+    box-shadow var(--cta-dur) var(--cta-ease),
+    background-color calc(var(--cta-dur) * 0.6) ease,
+    border-color calc(var(--cta-dur) * 0.6) ease,
+    color calc(var(--cta-dur) * 0.6) ease;
+}
+.btn--noicon {
+  padding-inline: var(--cta-pad-start);
+}
+.btn:focus-visible {
+  outline: 2px solid var(--cta-ring);
+  outline-offset: 3px;
+  border-radius: var(--cta-radius);
+}
+.btn:active {
+  transform: translateY(0) scale(0.985);
+  transition-duration: 0.12s;
+}
+
+.btn__icon {
+  flex: none;
+  width: var(--cta-icon);
+  height: var(--cta-icon);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.btn:hover .btn__icon svg,
+.btn:focus-visible .btn__icon svg {
+  animation: btn-nudge-x 0.7s var(--cta-ease);
+}
+.btn:hover .btn__icon[data-dir='down'] svg,
+.btn:focus-visible .btn__icon[data-dir='down'] svg {
+  animation-name: btn-nudge-y;
+}
+@keyframes btn-nudge-x {
+  0% { transform: translate(0, 0); }
+  45% { transform: translate(140%, 0); opacity: 0; }
+  46% { transform: translate(-140%, 0); opacity: 0; }
+  100% { transform: translate(0, 0); opacity: 1; }
+}
+@keyframes btn-nudge-y {
+  0% { transform: translate(0, 0); }
+  45% { transform: translate(0, 140%); opacity: 0; }
+  46% { transform: translate(0, -140%); opacity: 0; }
+  100% { transform: translate(0, 0); opacity: 1; }
+}
+
+/* ---- primary CTA ------------------------------------------------------------------------ */
+.btn--primary {
+  background-color: var(--cta-bg);
+  color: var(--cta-fg);
+  box-shadow: var(--cta-shadow);
+}
+.btn--primary .btn__icon {
+  background: var(--cta-fg);
+  color: var(--cta-bg);
+}
+.btn--primary:hover {
+  background-color: var(--cta-bg-hover);
+  box-shadow: var(--cta-shadow-hover);
+  transform: translateY(-2px);
+}
+
+/* ---- ghost (secondary, monochrome) -------------------------------------------------------- */
+.btn--ghost {
+  --cta-ring: #ffffff;
+  background-color: rgba(255, 255, 255, 0.025);
+  color: var(--cream);
+  border-color: var(--hairline, rgba(255, 255, 255, 0.14));
+  backdrop-filter: blur(10px);
+}
+.btn--ghost .btn__icon {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+.btn--ghost:hover {
+  border-color: rgba(255, 255, 255, 0.42);
+  background-color: rgba(255, 255, 255, 0.05);
+  transform: translateY(-1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .btn:hover {
+    transform: none;
+  }
+}
