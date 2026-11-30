@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import { SECTIONS, BRAND, type SectionId } from '../../data/content'
 import { ScrollTrigger, scrollToId } from '../../hooks/motion'
+import { useIsMobile } from '../../hooks/useEnvironment'
 import { Wordmark } from '../ui/Wordmark'
+import { BagButton } from '../../shop/Bag'
 
 export function Nav() {
   const links = useRef<HTMLElement>(null)
@@ -11,8 +13,10 @@ export function Nav() {
   const menu = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState<SectionId>('beginning')
   const [open, setOpen] = useState(false)
-  const [visible, setVisible] = useState(false)
+  const [pastHero, setPastHero] = useState(false)
   const [footerVisible, setFooterVisible] = useState(false)
+  const mobile = useIsMobile()
+  const visible = mobile || pastHero
 
   useEffect(() => {
     const triggers = SECTIONS.map(({ id }) => {
@@ -28,11 +32,7 @@ export function Nav() {
         onRefresh: updateActive,
       })
     })
-    const updateVisibility = (trigger: ScrollTrigger) => {
-      const next = trigger.scroll() >= trigger.start
-      setVisible(next)
-      if (!next) setOpen(false)
-    }
+    const updateVisibility = (trigger: ScrollTrigger) => setPastHero(trigger.scroll() >= trigger.start)
     const boundary = ScrollTrigger.create({
       trigger: '#evolution',
       start: 'top top',
@@ -68,6 +68,10 @@ export function Nav() {
     observer.observe(nav)
     return () => observer.disconnect()
   }, [active])
+
+  useEffect(() => {
+    if (!visible) setOpen(false)
+  }, [visible])
 
   useEffect(() => {
     if (!open) return
@@ -107,6 +111,7 @@ export function Nav() {
             <span ref={indicator} className="nav__indicator" aria-hidden="true" />
           </nav>
           <a className="nav__cta" href="#flavour-stage" onClick={() => setOpen(false)}>Find Your FIZ</a>
+          <BagButton beforeOpen={() => setOpen(false)} />
           <button
             ref={toggle}
             type="button"
@@ -135,7 +140,7 @@ export function Nav() {
         <p>{BRAND.tagline}</p>
       </div>
 
-      <div className={'chapter' + (visible && !footerVisible ? ' is-visible' : '')} aria-hidden="true">
+      <div className={'chapter' + (pastHero && !footerVisible ? ' is-visible' : '')} aria-hidden="true">
         <span className="chapter__tag">{BRAND.tagline}</span>
         <span className="chapter__index" key={current.id}>
           <b>{current.index}</b> / {String(SECTIONS.length).padStart(2, '0')} — {current.label}

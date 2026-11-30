@@ -89,8 +89,8 @@ project.
 3. **The Origin chapter was removed** (round 7). Section 6 is kept as a record of how it was built.
 4. **The amber insert and underwater shot use existing Blender Cycles CGI.** Section 7 describes the added apple and fruit imagery.
 5. **The fruit visuals illustrate flavour inspiration.** The chapter includes the approved descriptions and a short note beneath the selector.
-6. **No store exists**, so "Shop Now" scrolls to the collection until `SHOP_URL` is set in
-   `src/data/content.ts`. No prices, ratings, stock or checkout were invented.
+6. **The shopping frontend** uses the brief's prices and supplied images. Product approvals,
+   stock, delivery, taxes and hosted checkout are tracked in [FIZ shopping](SHOPPING.md).
 
 ## 6. Origin storyboard — built from the supplied plates (round 6, 2026-11-28)
 
@@ -319,23 +319,11 @@ Seven production sources were created with built-in ImageGen. Their finished pro
 
 ### Ingredient photography
 
-Ingredients serves full-color WebP photographs, up to 1680 px on desktop and 900 px on mobile.
+Ingredients serves responsive WebP photography up to 1260 px wide on desktop and 840 px wide on mobile.
 
 | Image | Source |
 |---|---|
-| Fresh apple | [Maria Lysenko](https://unsplash.com/photos/green-apple-fruit-on-black-background-JTOfU0H8paA), [Unsplash License](https://unsplash.com/license) |
-| Apple cider vinegar detail | [Veganbaking.net](https://commons.wikimedia.org/wiki/File:Apple_Cider_Vinegar_(4108653248).jpg), [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) (cropped WebP adaptation under the same license) |
-| Apple | [Engin Akyurt](https://unsplash.com/photos/a-red-apple-floating-in-water-with-bubbles-H4qh5ShJBf8), [Unsplash License](https://unsplash.com/license) |
-| Green Apple | [Engin Akyurt](https://www.pexels.com/photo/green-apple-with-black-background-9893810/) |
-| Lemon Ginger | [Gundula Vogel](https://www.pexels.com/photo/fresh-ginger-and-lemon-slices-on-dark-background-30431321/) |
-| Orange | [Any Lane](https://www.pexels.com/photo/slice-of-fresh-ripe-orange-on-black-surface-5945608/) |
-| Strawberry | [Inyong Nation](https://www.pexels.com/photo/photo-of-a-strawberry-on-black-background-7512772/) |
-| Blueberry | [Engin Akyurt](https://www.pexels.com/photo/blueberry-close-up-23938960/) |
-| Mixed Berry | [Karyna Panchenko](https://www.pexels.com/photo/strawberries-and-blackberries-18637667/) |
-| Pineapple | [Mauricio Vanegas](https://www.pexels.com/photo/close-up-of-a-pineapple-19146424/) |
-| Watermelon | [Huda Qadafi](https://www.pexels.com/photo/watermelon-slices-on-black-background-16682100/) |
-| Grape | [Hero 011](https://www.pexels.com/photo/grapes-on-black-background-3616089/) |
-| Effervescent Formula | [Sam Mai, sparkling water macro](https://www.pexels.com/photo/a-close-up-shot-of-a-glass-of-sparkling-water-13723906/) |
-| Tablet detail | [Engin Akyurt, a tablet dissolving in water](https://www.pexels.com/photo/clear-drinking-glass-with-water-10965801/) |
-
-The Pexels photographs are used under the [Pexels License](https://www.pexels.com/license/).
+| Apple cider vinegar bottle and apples | ImageGen studio photograph |
+| Apple cider vinegar pouring detail | ImageGen macro photograph |
+| Ten fruit flavours | ImageGen flavour-inspired studio photographs |
+| Effervescent formula and tablet detail | Original FIZ Green Apple package and dry-tablet photographs on an ImageGen slate set |

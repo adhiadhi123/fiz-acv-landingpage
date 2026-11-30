@@ -80,6 +80,7 @@ export function startPreloading(mobile: boolean) {
       ingredientPlate('vinegar', mobile),
       ingredientPlate('tablet', mobile),
       ...FLAVOURS.map(({ id }) => assets(id).pack),
+      ...FLAVOURS.filter(({ id }) => id !== HERO_FLAVOUR).map(({ id }) => ingredientPlate(id, mobile)),
     ])
     // P3 - later chapters
     whenIdle(async () => {

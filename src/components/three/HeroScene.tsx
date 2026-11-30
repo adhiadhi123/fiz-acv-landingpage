@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { gsap, EASE } from '../../hooks/motion'
@@ -22,6 +22,7 @@ import type { FlavourId } from '../../data/flavours'
  */
 
 type Pose = { p: [number, number, number]; r: [number, number, number]; s: number }
+type ProductFrame = { top: number; bottom: number }
 interface TubeSpec {
   flavour: FlavourId
   lowRes: boolean
@@ -40,7 +41,7 @@ const HALF_H = CAM_Z * Math.tan(THREE.MathUtils.degToRad(15))
  * positions are fractions (fx, fy) of the visible frame *at their own depth*, so the framing
  * holds at every aspect ratio.
  */
-function layout(aspect: number): TubeSpec[] {
+function layout(aspect: number, height: number, mobile: boolean, frame?: ProductFrame): TubeSpec[] {
   const at = (fx: number, fy: number, z: number): [number, number, number] => {
     const k = (CAM_Z - z) / CAM_Z
     return [fx * HALF_H * aspect * k, fy * HALF_H * k, z]
@@ -51,20 +52,29 @@ function layout(aspect: number): TubeSpec[] {
     r: [to.r[0] + Math.PI * 0.6, to.r[1] + spinY, to.r[2] + spinZ],
     s: 0.22,
   })
-  const support = (flavour: FlavourId, fx: number, fy: number, z: number, s: number, ry: number, rz: number, phase: number, spinY: number, spinZ: number): TubeSpec => {
-    const to: Pose = { p: at(fx, fy, z), r: [0.08, ry, rz], s }
-    return { flavour, lowRes: true, depth: Math.max(0.25, 1 + z / 12), amp: 0.08 + phase * 0.01, phase, to, from: burst(to, spinY, spinZ) }
+  const support = (flavour: FlavourId, fx: number, fy: number, z: number, s: number, ry: number, rz: number, phase: number, spinY: number, spinZ: number, scale = 1): TubeSpec => {
+    const to: Pose = { p: at(fx, fy, z), r: [0.08, ry, rz], s: s * scale }
+    const from = burst(to, spinY, spinZ)
+    from.s *= scale
+    return { flavour, lowRes: true, depth: Math.max(0.25, 1 + z / 12), amp: 0.08 + phase * 0.01, phase, to, from }
   }
   const TAU = Math.PI * 2
 
   if (aspect < 0.9) {
-    // portrait / mobile: one dominant product, two supporting flavours behind it
+    // Fit the three tubes between the navigation and the copy on short phones.
+    const projectedHeight = height * 0.623
+    const scale = mobile ? Math.min(0.775, frame ? (frame.bottom - frame.top) / projectedHeight : 0.775) : 1
+    const spread = mobile ? Math.min(0.65, 0.9 - 0.145 * (scale / 0.775) / aspect) : 0
+    const halfTube = projectedHeight * scale / 2
+    const center = height / 2 * (1 - 0.75 / HALF_H)
+    const y = frame ? HALF_H * (1 - 2 * THREE.MathUtils.clamp(center, frame.top + halfTube, frame.bottom - halfTube) / height) : 0.75
+    const supportY = (fy: number) => frame ? Math.min(fy, 1 - 2 * frame.top / height - 0.38 * scale) : fy
     return [
       { flavour: 'green-apple', lowRes: false, depth: 1, amp: 0.06, phase: 0,
-        to: { p: [0, 0.75, 0], r: [0.04, -0.22, -0.12], s: 0.78 },
-        from: { p: [0, -5.5, -3], r: [0.2, -0.22 - TAU, 0.2], s: 0.5 } },
-      support('strawberry', -0.82, 0.42, -3.5, 0.6, 0.5, 0.3, 1.3, -TAU * 0.75, 1.4),
-      support('orange', 0.84, 0.5, -5, 0.6, -0.45, -0.32, 2.2, TAU * 0.75, -1.4),
+        to: { p: [0, y, 0], r: [0.04, -0.22, -0.12], s: 0.78 * scale },
+        from: { p: [0, -5.5, -3], r: [0.2, -0.22 - TAU, 0.2], s: 0.5 * scale } },
+      support('strawberry', mobile ? -spread : -0.82, supportY(0.42), -3.5, 0.6, 0.5, 0.3, 1.3, -TAU * 0.75, 1.4, scale),
+      support('orange', mobile ? spread : 0.84, supportY(0.5), -5, 0.6, -0.45, -0.32, 2.2, TAU * 0.75, -1.4, scale),
     ]
   }
   return [
@@ -128,7 +138,32 @@ async function warm(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.C
 
 export function HeroScene({ start, reduced, scrollRef, pointerRef, onReady }: HeroSceneProps) {
   const { size, camera, gl, scene } = useThree()
-  const specs = useMemo(() => layout(size.width / size.height), [size.width, size.height])
+  const aspect = size.width / size.height
+  const portrait = aspect < 0.9
+  const mobile = portrait && size.width <= 820
+  const [frame, setFrame] = useState<ProductFrame>()
+
+  // Layout offsets stay stable while the existing copy and chapter transitions animate.
+  useLayoutEffect(() => {
+    if (!mobile) return
+    const hero = gl.domElement.closest('.hero')
+    const heading = hero?.querySelector<HTMLElement>('.hero__heading')
+    const actions = hero?.querySelector('.hero__actions')
+    const nav = document.querySelector<HTMLElement>('.nav')
+    if (!hero || !heading || !actions || !nav) return
+    const measure = () => {
+      const top = nav.offsetTop + nav.offsetHeight + 14
+      const bottom = heading.offsetTop - 12
+      if (top >= bottom) return
+      setFrame((previous) => previous?.top === top && previous.bottom === bottom ? previous : { top, bottom })
+    }
+    const observer = new ResizeObserver(measure)
+    for (const element of [hero, heading, actions, nav]) observer.observe(element)
+    measure()
+    return () => observer.disconnect()
+  }, [gl, mobile])
+
+  const specs = useMemo(() => layout(aspect, size.height, mobile, mobile ? frame : undefined), [aspect, size.height, mobile, frame])
   const refs = useRef<(THREE.Group | null)[]>([])
   const anim = useRef({ p: specs.map(() => 0), settle: 0, idle: 0 })
   const started = useRef(false)
@@ -224,14 +259,13 @@ export function HeroScene({ start, reduced, scrollRef, pointerRef, onReady }: He
     camera.lookAt(0, -sc * 0.4, 0)
   })
 
-  const mobile = size.width / size.height < 0.9
   return (
     <>
       <Studio />
       {specs.map((s, i) => (
-        <FizTube key={`${s.flavour}-${mobile}`} ref={(el) => { refs.current[i] = el }} flavour={s.flavour} lowRes={s.lowRes} visible={false} />
+        <FizTube key={`${s.flavour}-${portrait}`} ref={(el) => { refs.current[i] = el }} flavour={s.flavour} lowRes={s.lowRes} visible={false} />
       ))}
-      <Effervescence count={mobile ? 60 : 150} box={[14, 9, 8]} position={[0, 0, -2]} size={mobile ? 6 : 7} rise={0.3} color="#ffffff" opacity={0.4} />
+      <Effervescence count={portrait ? 60 : 150} box={[14, 9, 8]} position={[0, 0, -2]} size={portrait ? 6 : 7} rise={0.3} color="#ffffff" opacity={0.4} />
     </>
   )
 }

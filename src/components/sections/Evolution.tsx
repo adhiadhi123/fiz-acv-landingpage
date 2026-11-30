@@ -55,23 +55,24 @@ export function Evolution({ reduced }: { reduced: boolean }) {
         scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom bottom', scrub: true },
       })
       tl.set({}, {}, 1)
-      tl.to(q('.evo__title'), { autoAlpha: 0, y: reduced ? 0 : -40, duration: 0.03, ease: 'power2.in' }, 0.085)
+      tl.to(q('.evo__title'), { autoAlpha: 0, y: reduced ? 0 : -40, duration: mobile ? 0.02 : 0.03, ease: 'power2.in' }, mobile ? 0.075 : 0.085)
       // film hands over to the studio
       tl.fromTo(q('.evo__film'), { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.05 }, 0.575)
         .fromTo(q('.evo__spot'), { opacity: 0 }, { opacity: 1, duration: 0.12 }, 0.58)
         .fromTo(q('.evo__floor'), { opacity: 0 }, { opacity: 1, duration: 0.1 }, 0.8)
 
-      beatIn(tl, q, 'lines', 0.095, 0.205, reduced)
-      beatIn(tl, q, 'problem', 0.15, 0.205, reduced)
-      readAlong(tl, q, 'problem', 0.155, 0.195)
-      beatIn(tl, q, 'question', 0.22, 0.375, reduced)
+      // The first text beats share one position on phones, so each exit finishes before the next entrance.
+      beatIn(tl, q, 'lines', 0.095, mobile ? 0.15 : 0.205, reduced)
+      beatIn(tl, q, 'problem', mobile ? 0.175 : 0.15, mobile ? 0.215 : 0.205, reduced)
+      readAlong(tl, q, 'problem', mobile ? 0.177 : 0.155, mobile ? 0.207 : 0.195, mobile ? 0.62 : undefined)
+      beatIn(tl, q, 'question', mobile ? 0.24 : 0.22, 0.375, reduced)
       beatIn(tl, q, 'transform', 0.4, 0.555, reduced)
       beatIn(tl, q, 'meets', 0.66, 0.8, reduced)
       beatIn(tl, q, 'final', 0.83, undefined, reduced)
 
       tl.fromTo(q('.evo-line__fill'), { scaleX: 0 }, { scaleX: 1, duration: 1 }, 0)
     },
-    { scope: root, dependencies: [reduced] },
+    { scope: root, dependencies: [mobile, reduced], revertOnUpdate: true },
   )
 
   return (
@@ -83,7 +84,8 @@ export function Evolution({ reduced }: { reduced: boolean }) {
           className="cine__film evo__film"
           label="Amber apple cider vinegar suspended in a black studio slowly gathers and crystallises into a speckled effervescent tablet"
           portraitFit={0.62}
-          zoom={0.78}
+          zoom={mobile ? 1 : 0.78}
+          mobileFrameWidth={1.42}
         />
         <div className="evo__spot" aria-hidden="true" />
         <div className="evo__floor" aria-hidden="true" />

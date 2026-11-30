@@ -149,7 +149,7 @@ export const flavourById = (id: FlavourId): Flavour => {
 
 export const PACKSHOT_SIZE = { width: 376, height: 952 } as const
 
-const base = import.meta.env.BASE_URL
+const base = import.meta.env?.BASE_URL ?? '/'
 
 /** Asset paths, derived from the flavour id (files produced by production/scripts). */
 export const assets = (id: FlavourId) => ({

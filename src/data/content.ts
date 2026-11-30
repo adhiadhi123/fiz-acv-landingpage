@@ -14,12 +14,6 @@ export const BRAND = {
   header: 'The Evolution of an Everyday Ritual',
 }
 
-/**
- * Where "Shop Now" points. The PDF specifies the CTA but no store exists yet, so no purchase
- * flow is invented: while this is empty the CTA scrolls to the collection grid.
- */
-export const SHOP_URL = ''
-
 export const SECTIONS = [
   { id: 'beginning', index: '01', label: 'The Beginning', nav: 'Home' },
   { id: 'evolution', index: '02', label: 'A Generation of Change', nav: 'Evolution' },

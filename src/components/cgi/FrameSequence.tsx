@@ -14,6 +14,8 @@ interface FrameSequenceProps {
   focus?: [number, number]
   /** 1 = cover the viewport; lower values show more of the frame (letterboxed onto black) on portrait screens */
   portraitFit?: number
+  /** Mobile limit on the drawn image width, as a multiple of the canvas width. */
+  mobileFrameWidth?: number | ((progress: number) => number)
   /** Vertical placement of contained portrait frames, from top (0) to bottom (1). */
   portraitAlignY?: (progress: number) => number
   /** Lag in the displayed frame (0 = none). Smooths native touch scrolling. */
@@ -34,7 +36,7 @@ const MAX_PARALLEL = 6
  * and between the even/odd render passes. Draws on the shared GSAP ticker, only when the image
  * on screen would change, and only while the player is visible.
  */
-export function FrameSequence({ name, progress, className, frameRange, focus = [0.5, 0.5], portraitFit = 0.62, portraitAlignY, smoothing = 0.22, zoom = 1, maxBlendGap = Infinity, label }: FrameSequenceProps) {
+export function FrameSequence({ name, progress, className, frameRange, focus = [0.5, 0.5], portraitFit = 0.62, mobileFrameWidth, portraitAlignY, smoothing = 0.22, zoom = 1, maxBlendGap = Infinity, label }: FrameSequenceProps) {
   const host = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const [rangeStart, rangeEnd] = frameRange ?? [0, 1]
@@ -43,8 +45,8 @@ export function FrameSequence({ name, progress, className, frameRange, focus = [
   const visibleRef = useRef(visible)
   visibleRef.current = visible
   // display options live in a ref: changing them never restarts loading
-  const opts = useRef({ focus, portraitFit, portraitAlignY, smoothing, zoom, maxBlendGap })
-  opts.current = { focus, portraitFit, portraitAlignY, smoothing, zoom, maxBlendGap }
+  const opts = useRef({ focus, portraitFit, mobileFrameWidth, portraitAlignY, smoothing, zoom, maxBlendGap })
+  opts.current = { focus, portraitFit, mobileFrameWidth, portraitAlignY, smoothing, zoom, maxBlendGap }
 
   useEffect(() => {
     if (!near) return
@@ -111,7 +113,7 @@ export function FrameSequence({ name, progress, className, frameRange, focus = [
     })
 
     let rect = { x: 0, y: 0, w: 0, h: 0 }
-    const draw = (f: number, alpha: number, alignY: number) => {
+    const draw = (f: number, alpha: number, alignY: number, widthLimit = Infinity) => {
       const img = images.get(f)!
       const W = cv.width
       const H = cv.height
@@ -121,7 +123,8 @@ export function FrameSequence({ name, progress, className, frameRange, focus = [
       const contain = Math.min(W / iw, H / ih)
       const portrait = H > W * 1.05
       const { focus, portraitFit, zoom } = opts.current
-      const s = portrait ? contain + (cover - contain) * portraitFit : cover * zoom
+      const fit = portrait ? contain + (cover - contain) * portraitFit : cover * zoom
+      const s = Math.min(fit, W * widthLimit / iw)
       const dw = iw * s
       const dh = ih * s
       // keep the focal point in view while cropping
@@ -182,15 +185,17 @@ export function FrameSequence({ name, progress, className, frameRange, focus = [
         lo = hi = shown - lo <= hi - shown ? lo : hi
       }
       const t = hi === lo ? 0 : (shown - lo) / (hi - lo)
-      const key = `${lo}|${hi}|${t.toFixed(2)}|${alignY.toFixed(4)}`
+      const width = mobile ? opts.current.mobileFrameWidth : undefined
+      const widthLimit = typeof width === 'function' ? width((shown - first) / Math.max(1, last - first)) : width
+      const key = `${lo}|${hi}|${t.toFixed(2)}|${alignY.toFixed(4)}|${widthLimit?.toFixed(3) ?? ''}`
       if (!dirty && key === lastKey) return
       lastKey = key
       dirty = false
       ctx.globalAlpha = 1
       ctx.fillStyle = '#000'
       ctx.fillRect(0, 0, cv.width, cv.height)
-      draw(lo, 1, alignY)
-      if (t > 0.01 && hi !== lo) draw(hi, t, alignY)
+      draw(lo, 1, alignY, widthLimit)
+      if (t > 0.01 && hi !== lo) draw(hi, t, alignY, widthLimit)
       feather(alignY)
       ctx.globalAlpha = 1
     })

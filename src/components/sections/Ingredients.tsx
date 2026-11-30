@@ -165,10 +165,7 @@ export function Ingredients({ flavour, onFlavour, reduced }: IngredientsProps) {
           <p className="inside__summary">{STORY.outro}</p>
           <p className="prose">{STORY.emphasis}</p>
         </div>
-        <p className="inside__credit">
-          Vinegar photo by <a href="https://commons.wikimedia.org/wiki/File:Apple_Cider_Vinegar_(4108653248).jpg">Veganbaking.net</a>,
-          {' '}<a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a> (cropped).
-        </p>
+        <p className="inside__credit">Vinegar imagery created for FIZ with ImageGen.</p>
       </div>
     </section>
   )

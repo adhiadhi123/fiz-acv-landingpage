@@ -1,6 +1,7 @@
 import { useRef, type PointerEvent } from 'react'
 import { ArrowUpRight } from 'lucide-react'
-import { COLLECTION, SHOP_URL } from '../../data/content'
+import { COLLECTION } from '../../data/content'
+import { price, productPath, UNIT_PRICE } from '../../shop/catalog'
 import { FLAVOURS, PACKSHOT_SIZE, assets, type FlavourId } from '../../data/flavours'
 import { gsap, useGSAP, scrollToId } from '../../hooks/motion'
 import { Headline, Eyebrow, Reveal } from '../animation/Reveal'
@@ -54,11 +55,7 @@ export function Collection({ onSelect, reduced }: Props) {
           {COLLECTION.intro.map((p) => <p key={p}>{p}</p>)}
           <p className="emphasis">{COLLECTION.emphasis}</p>
           <div className="collection__ctas">
-            {SHOP_URL ? (
-              <Button href={SHOP_URL}>{COLLECTION.cta}</Button>
-            ) : (
-              <Button onClick={() => scrollToId('collection-grid', { offset: -90 })}>{COLLECTION.cta}</Button>
-            )}
+            <Button onClick={() => scrollToId('collection-grid', { offset: -90 })}>{COLLECTION.cta}</Button>
             <Button variant="ghost" icon="down" onClick={() => scrollToId('collection-grid', { offset: -90 })}>{COLLECTION.secondaryCta}</Button>
           </div>
         </Reveal>
@@ -69,15 +66,14 @@ export function Collection({ onSelect, reduced }: Props) {
           const a = assets(f.id)
           return (
             <li key={f.id}>
-              <button
-                type="button"
+              <article
                 className="card"
                 style={{ ['--c' as string]: f.accent }}
                 onPointerMove={tilt}
                 onPointerLeave={reset}
-                onClick={() => onSelect(f.id)}
-                aria-label={`FIZ ${f.name}, ${f.note}. Explore ingredients`}
               >
+                <button type="button" className="card__browse" onClick={() => onSelect(f.id)}
+                  aria-label={`FIZ ${f.name}, ${f.note}. Explore ingredients`} />
                 <span className="card__media">
                   <img src={a.pack} {...PACKSHOT_SIZE} alt={`FIZ ${f.name} Apple Cider Vinegar Tablets tube`} loading="lazy" decoding="async" />
                 </span>
@@ -86,9 +82,13 @@ export function Collection({ onSelect, reduced }: Props) {
                   <span className="card__name">FIZ<sup>™</sup> {f.name}</span>
                   <span className="card__note">{f.note}</span>
                   <span className="card__type">Apple Cider Vinegar Effervescent Tablets</span>
+                  <span className="card__shopping">
+                    <span className="card__price">{price(UNIT_PRICE)} <small>per tube</small></span>
+                    <a className="card__shop" href={productPath(f.id)} aria-label={`Shop Now for FIZ ${f.name}`}>{COLLECTION.cta}</a>
+                  </span>
                 </span>
                 <span className="card__go" aria-hidden="true"><ArrowUpRight size={18} /></span>
-              </button>
+              </article>
             </li>
           )
         })}

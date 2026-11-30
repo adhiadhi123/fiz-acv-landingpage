@@ -16,6 +16,12 @@ const STEPS: [number, number][] = [
 ]
 const clamp = (v: number) => Math.min(1, Math.max(0, v))
 
+/** Pull back as the underwater camera moves closer to the tablet. */
+const mobileFrameWidth = (progress: number) => {
+  const t = clamp((progress - 0.16) / 0.18)
+  return 1.9 - 0.6 * t * t * (3 - 2 * t)
+}
+
 /**
  * Chapter 05 - "Inside the Fizz". One continuous slow-motion macro film (Blender Cycles):
  * a tablet approaches the water, the camera dives through the surface, bubbles stream from the
@@ -89,10 +95,11 @@ export function Moment({ reduced }: { reduced: boolean }) {
         <FrameSequence
           name="moment"
           progress={seq}
-          className="cine__film"
+          className="cine__film moment__film"
           label="Slow-motion macro: an effervescent tablet meets the water, sinks in a stream of bubbles, and green-apple colour spreads through the water"
           focus={[0.5, 0.42]}
           portraitFit={0.58}
+          mobileFrameWidth={mobileFrameWidth}
           smoothing={0.18}
         />
         <div className="cine__vignette" aria-hidden="true" />

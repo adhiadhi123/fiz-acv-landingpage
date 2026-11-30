@@ -85,9 +85,9 @@ export function beatOut(tl: gsap.core.Timeline, q: Q, id: string, at: number, re
  * Reading-pace reveal: each word brightens as the scroll passes it (no movement), used for the
  * longer sentences so a paragraph never appears all at once.
  */
-export function readAlong(tl: gsap.core.Timeline, q: Q, id: string, from: number, to: number) {
+export function readAlong(tl: gsap.core.Timeline, q: Q, id: string, from: number, to: number, initialOpacity = 0.14) {
   // words rendered with <Words read /> (inner class r__i)
   const words = q(`[data-beat="${id}"] .r__i`)
   if (!words.length) return
-  tl.fromTo(words, { opacity: 0.14 }, { opacity: 1, duration: (to - from) / words.length, stagger: (to - from) / words.length, ease: 'none' }, from)
+  tl.fromTo(words, { opacity: initialOpacity }, { opacity: 1, duration: (to - from) / words.length, stagger: (to - from) / words.length, ease: 'none' }, from)
 }
