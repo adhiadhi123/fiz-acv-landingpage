@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { ChevronLeft, ChevronRight, ScanSearch, ArrowLeft, Apple, Citrus, Sparkles } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ArrowLeft, Apple, Citrus, Sparkles } from 'lucide-react'
 import { WORLD, STORY } from '../../data/content'
 import { FLAVOURS, assets, flavourById, type FlavourId } from '../../data/flavours'
 import { gsap, ScrollTrigger, scrollToId } from '../../hooks/motion'
@@ -10,7 +10,6 @@ import { createStageState, goTo, indexAt, N, stopCarousel, type StageState } fro
 import { preloadLabels } from '../../lib/labels'
 import { Headline, Eyebrow, Reveal } from '../animation/Reveal'
 import { Button } from '../ui/Button'
-import { Wordmark } from '../ui/Wordmark'
 
 interface Props {
   flavour: FlavourId
@@ -21,6 +20,7 @@ interface Props {
 const FACET_ICONS = [Apple, Citrus, Sparkles]
 /** Fraction of the scroll track over which the formation builds (the rest is a hold). */
 const FORM_END = 0.8
+const TAP_SLOP = 8
 
 export function FlavourWorld({ flavour, onFlavour, reduced }: Props) {
   const root = useRef<HTMLElement>(null)
@@ -28,6 +28,7 @@ export function FlavourWorld({ flavour, onFlavour, reduced }: Props) {
   const stage = useRef<HTMLDivElement>(null)
   const sliderRef = useRef<HTMLDivElement>(null)
   const tabsRef = useRef<HTMLDivElement>(null)
+  const productButton = useRef<HTMLButtonElement>(null)
   const mobile = useIsMobile()
   const pointer = usePointer()
   const f = flavourById(flavour)
@@ -92,9 +93,15 @@ export function FlavourWorld({ flavour, onFlavour, reduced }: Props) {
     return () => tweens.forEach((t) => t.kill())
   }, [facet, inspecting, reduced])
 
-  // keyboard: Escape leaves inspection; move focus into / out of the inspection panel
+  // Escape leaves inspection and returns focus to the selected product.
+  const wasInspecting = useRef(false)
   useEffect(() => {
-    if (!inspecting) return
+    if (!inspecting) {
+      if (wasInspecting.current) productButton.current?.focus({ preventScroll: true })
+      wasInspecting.current = false
+      return
+    }
+    wasInspecting.current = true
     const onKey = (e: globalThis.KeyboardEvent) => e.key === 'Escape' && setFacet(-1)
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -104,32 +111,47 @@ export function FlavourWorld({ flavour, onFlavour, reduced }: Props) {
   const go = (dir: number) => select(index + dir)
 
   // ---- drag / swipe on the stage ---------------------------------------------------------
-  const drag = useRef({ active: false, x0: 0, lastX: 0, lastT: 0, vel: 0, per: 1 })
+  const drag = useRef({ pointerId: null as number | null, moved: false, carouselDrag: false, x0: 0, y0: 0, lastX: 0, lastT: 0, vel: 0, per: 1 })
   const onDown = (e: PointerEvent<HTMLDivElement>) => {
-    if (!formed || inspecting || e.button > 0) return
     const D = drag.current
-    e.currentTarget.setPointerCapture(e.pointerId)
-    stopCarousel()
-    D.active = true
+    if (!formed || inspecting || e.button !== 0 || !e.isPrimary || D.pointerId !== null) return
+    const button = productButton.current
+    const onProduct = button && e.target === button
+    const target = onProduct ? button : e.currentTarget
+    target.setPointerCapture(e.pointerId)
+    D.pointerId = e.pointerId
+    D.moved = false
+    D.carouselDrag = !onProduct
+    if (D.carouselDrag) stopCarousel()
     D.x0 = D.lastX = e.clientX
+    D.y0 = e.clientY
     D.lastT = performance.now()
     D.vel = 0
     D.per = (stage.current?.clientWidth ?? window.innerWidth) * (mobile ? 0.42 : 0.16)
   }
   const onMove = (e: PointerEvent<HTMLDivElement>) => {
     const D = drag.current
-    if (!D.active) return
-    state.current.drag = -(e.clientX - D.x0) / D.per
+    if (D.pointerId !== e.pointerId) return
+    const dx = e.clientX - D.x0
+    D.moved ||= Math.hypot(dx, e.clientY - D.y0) > TAP_SLOP
+    if (!D.carouselDrag) {
+      if (!D.moved) return
+      stopCarousel()
+      D.carouselDrag = true
+    }
+    state.current.drag = -dx / D.per
     const now = performance.now()
     const dt = Math.max(1, now - D.lastT)
     D.vel = D.vel * 0.6 + (-(e.clientX - D.lastX) / D.per / (dt / 1000)) * 0.4
     D.lastX = e.clientX
     D.lastT = now
   }
-  const onUp = () => {
+  const onUp = (e: PointerEvent<HTMLDivElement>) => {
     const D = drag.current
-    if (!D.active) return
-    D.active = false
+    if (D.pointerId !== e.pointerId) return
+    D.pointerId = null
+    D.moved ||= e.type !== 'pointerup' || Math.hypot(e.clientX - D.x0, e.clientY - D.y0) > TAP_SLOP
+    if (!D.carouselDrag) return
     const S = state.current
     S.pos += S.drag
     S.drag = 0
@@ -226,19 +248,31 @@ export function FlavourWorld({ flavour, onFlavour, reduced }: Props) {
             label={`FIZ ${f.name} tube on a lit pedestal, with the other nine flavours arranged around it`}
             fallback={<img className="stage__fallback world__fallback" src={assets(flavour).photo} alt={`FIZ ${f.name}`} />}
           >
-            <FlavourStage state={state} pointer={pointer} stageEl={stage} lowRes={mobile} reduced={reduced} />
+            <FlavourStage
+              state={state} pointer={pointer} stageEl={stage} productButton={productButton}
+              selectedIndex={index} lowRes={mobile} reduced={reduced}
+            />
           </SceneCanvas>
 
           <div
             className="world__drag"
-            aria-hidden="true"
             onPointerDown={onDown}
             onPointerMove={onMove}
             onPointerUp={onUp}
             onPointerCancel={onUp}
-          />
+            onLostPointerCapture={onUp}
+          >
+            <button
+              ref={productButton}
+              type="button"
+              className="world__product"
+              aria-label={`Explore ingredients for ${f.name}`}
+              aria-controls="world-inspection"
+              hidden={!formed || inspecting}
+              onClick={(e) => { if (e.detail === 0 || !drag.current.moved) openInspect() }}
+            />
+          </div>
           <div className="world__frame" aria-hidden="true"><i /><i /><i /><i /></div>
-          <div className="world__logo" aria-hidden="true"><Wordmark /></div>
 
           {/* ---- carousel UI ---- */}
           <div className="world__ui" aria-hidden={inspecting}>
@@ -287,14 +321,11 @@ export function FlavourWorld({ flavour, onFlavour, reduced }: Props) {
                   />
                 ))}
               </div>
-              <button type="button" className="world__explore" onClick={openInspect} tabIndex={inspecting ? -1 : 0}>
-                <ScanSearch size={15} strokeWidth={1.6} /> Explore Ingredients
-              </button>
             </div>
           </div>
 
           {/* ---- ingredient inspection ---- */}
-          <div className="world__inspect" aria-hidden={!inspecting}>
+          <div id="world-inspection" className="world__inspect" aria-hidden={!inspecting}>
             <button type="button" className="world__back" onClick={() => setFacet(-1)} tabIndex={inspecting ? 0 : -1}>
               <ArrowLeft size={15} strokeWidth={1.6} /> Back to flavours
             </button>

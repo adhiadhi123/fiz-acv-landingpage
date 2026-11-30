@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { FizTube } from './FizTube'
+import { TUBE } from './tubeGeometry'
 import { Studio } from './Studio'
 import { UpperFixture, LowerPlatform, type FixtureRefs } from './StageFixtures'
 import { FLAVOURS } from '../../data/flavours'
@@ -27,13 +28,15 @@ interface Props {
   pointer: { current: { x: number; y: number; tx: number; ty: number } }
   /** Stage element: receives --accent-live, the colour the platform light currently shows. */
   stageEl: { current: HTMLDivElement | null }
+  productButton: { current: HTMLButtonElement | null }
+  selectedIndex: number
   lowRes: boolean
   reduced: boolean
 }
 
 type TubeMats = { label: THREE.MeshPhysicalMaterial; cap: THREE.MeshPhysicalMaterial; base: THREE.MeshPhysicalMaterial; capBase: THREE.Color }
 
-export function FlavourStage({ state, pointer, stageEl, lowRes, reduced }: Props) {
+export function FlavourStage({ state, pointer, stageEl, productButton, selectedIndex, lowRes, reduced }: Props) {
   const { camera, size } = useThree()
   const tubes = useRef<(THREE.Group | null)[]>([])
   const mats = useRef<(TubeMats | null)[]>([])
@@ -51,6 +54,7 @@ export function FlavourStage({ state, pointer, stageEl, lowRes, reduced }: Props
   const look = useRef(new THREE.Vector3(0, FRAME.landscape.lookY, 0))
   const camTarget = useRef(new THREE.Vector3())
   const tmpColor = useMemo(() => new THREE.Color(), [])
+  const hitArea = useMemo(() => ({ top: new THREE.Vector3(), bottom: new THREE.Vector3() }), [])
 
   useEffect(() => {
     spotTarget.position.set(0, -1.2, 0)
@@ -197,6 +201,25 @@ export function FlavourStage({ state, pointer, stageEl, lowRes, reduced }: Props
     look.current.y = fr.lookY
     camera.position.lerp(camTarget.current, reduced ? 1 : 1 - Math.exp(-dt * 4))
     camera.lookAt(look.current)
+
+    // Project the selected tube's axis onto the transparent HTML button.
+    const button = productButton.current
+    const selected = tubes.current[selectedIndex]
+    if (button && !button.hidden && selected?.visible) {
+      selected.updateWorldMatrix(true, false)
+      camera.updateMatrixWorld()
+      const { top, bottom } = hitArea
+      top.set(0, TUBE.top, 0).applyMatrix4(selected.matrixWorld).project(camera)
+      bottom.set(0, TUBE.bottom, 0).applyMatrix4(selected.matrixWorld).project(camera)
+      const dx = (top.x - bottom.x) * size.width / 2
+      const dy = (top.y - bottom.y) * size.height / 2
+      const length = Math.hypot(dx, dy)
+      button.style.left = `${(top.x + bottom.x + 2) * size.width / 4}px`
+      button.style.top = `${(2 - top.y - bottom.y) * size.height / 4}px`
+      button.style.width = `${Math.max(44, length * 0.26)}px`
+      button.style.height = `${length + 8}px`
+      button.style.rotate = `${Math.atan2(dx, dy)}rad`
+    }
 
     // ---- DOM: expose the live accent for the floor pool, slider fill and indicator
     const css = `#${L.accent.getHexString()}`

@@ -567,6 +567,24 @@ a {
   pointer-events: none;
   cursor: default;
 }
+.world__product {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: max(44px, 13svh);
+  height: min(54svh, 560px);
+  translate: -50% -50%;
+  rotate: -7deg;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  cursor: pointer;
+}
+.world__product:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
 .world__frame i {
   position: absolute;
   z-index: 3;
@@ -579,30 +597,6 @@ a {
 .world__frame i:nth-child(2) { top: 92px; right: var(--gutter); border-top-width: 1px; border-right-width: 1px; }
 .world__frame i:nth-child(3) { bottom: 18px; left: var(--gutter); border-bottom-width: 1px; border-left-width: 1px; }
 .world__frame i:nth-child(4) { bottom: 18px; right: var(--gutter); border-bottom-width: 1px; border-right-width: 1px; }
-.world__logo {
-  position: absolute;
-  z-index: 3;
-  left: 50%;
-  top: clamp(74px, 9.6vh, 98px);
-  width: clamp(62px, 5.6vw, 92px);
-  translate: -50% 0;
-  color: var(--soft);
-  filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.22));
-  opacity: 0;
-  transition: opacity 1s var(--ease-out);
-  pointer-events: none;
-}
-.world__logo svg {
-  width: 100%;
-  height: auto;
-}
-.world__stage.is-formed .world__logo {
-  opacity: 1;
-}
-.world__stage.is-inspecting .world__logo {
-  opacity: 0;
-}
-
 /* ---- carousel UI ---- */
 .world__ui {
   position: absolute;
@@ -699,6 +693,7 @@ a {
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 24px;
+  min-height: 37px;
 }
 .world__count {
   font: 700 12px var(--font-body);
@@ -777,27 +772,6 @@ a {
   outline-offset: 2px;
   border-radius: 6px;
 }
-.world__explore {
-  justify-self: end;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 16px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.45);
-  color: #fff;
-  font: 600 11.5px var(--font-body);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: background 0.3s, color 0.3s;
-}
-.world__explore:hover {
-  background: #fff;
-  color: #000;
-}
-
 /* ---- ingredient inspection ---- */
 .world__inspect {
   position: absolute;
@@ -1117,10 +1091,6 @@ a {
   .world__frame i:nth-child(2) {
     top: 76px;
   }
-  .world__logo {
-    top: 72px;
-    width: 58px;
-  }
   .world__arrow {
     top: 44%;
   }
@@ -1143,17 +1113,14 @@ a {
   .world__bar {
     grid-template-columns: 1fr;
     justify-items: center;
-    gap: 10px;
     bottom: 22px;
+    padding-bottom: 47px;
   }
   .world__count {
     display: none;
   }
   .world__slider {
     width: 80vw;
-  }
-  .world__explore {
-    justify-self: center;
   }
   .world__back {
     top: 74px;
